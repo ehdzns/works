@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 고향 송년회 대시보드</title>
+<style>
+  :root{ --red:#ff1e1e; --yel:#ffe600; --grn:#18c93a; --blu:#1e6bff; --blk:#111; --panel:rgba(255,255,255,.95); }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--blk);
+    background:
+      radial-gradient(ellipse 160px 60px at 12% 14%, #fff 60%, transparent 62%),
+      radial-gradient(ellipse 120px 48px at 20% 11%, #fff 60%, transparent 62%),
+      radial-gradient(ellipse 200px 70px at 78% 20%, #fff 60%, transparent 62%),
+      radial-gradient(ellipse 120% 40% at 50% 112%, #5fc23a 60%, transparent 61%),
+      linear-gradient(#1f6fe6, #8fd0ff 70%);
+    background-attachment:fixed;
+  }
+  .meme{font-weight:900;-webkit-text-stroke:2px var(--blk);paint-order:stroke fill;text-shadow:4px 4px 0 rgba(0,0,0,.7)}
+  .wrap{display:grid;grid-template-columns:1fr 320px;gap:16px;padding:16px}
+  @media (max-width:1100px){.wrap{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:3px solid var(--blk);border-radius:10px;box-shadow:6px 6px 0 rgba(0,0,0,.6);padding:14px 16px}
+  nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  nav button{font-size:15px}
+  nav button.on{background:var(--yel)}
+  h1{margin:0;font-size:36px;color:var(--yel)}
+  h2{margin:0 0 8px;font-size:30px;color:var(--yel)}
+  button{font:inherit;font-weight:800;border:2.5px solid var(--blk);border-radius:8px;background:#fff;padding:7px 12px;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.6)}
+  button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(0,0,0,.6)}
+  button.y{background:var(--yel)} button.r{background:var(--red);color:#fff} button.g{background:var(--grn);color:#fff} button.b{background:var(--blu);color:#fff}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  .chip{display:inline-block;border:2px solid var(--blk);border-radius:999px;padding:3px 12px;font-weight:800;background:var(--yel);font-size:14px}
+  .chip.red{background:var(--red);color:#fff} .chip.blu{background:var(--blu);color:#fff} .chip.grn{background:var(--grn);color:#fff}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .sp{margin-left:auto}
+  .big{font-size:38px;font-weight:900;line-height:1.25;margin:10px 0}
+  .answer{font-size:64px;color:var(--yel);min-height:76px}
+  .answer small{font-size:22px;-webkit-text-stroke:0;text-shadow:none;color:var(--blk);margin-left:8px}
+  .muted{color:#444;font-size:14px}
+  .grid{display:grid;gap:10px}
+  .g5{grid-template-columns:repeat(5,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
+  @media (max-width:1100px){.g5{grid-template-columns:repeat(2,1fr)}}
+  .card{background:#fff;border:3px solid var(--blk);border-radius:10px;padding:10px;box-shadow:4px 4px 0 rgba(0,0,0,.55);position:relative}
+  .card.expert{background:#fff7c2}
+  .card .nm{font-weight:900;font-size:18px}
+  .card .tags{font-size:11px;color:#444;min-height:15px}
+  .card input{width:100%;font:inherit;font-size:24px;font-weight:900;text-align:center;border:2.5px solid var(--blk);border-radius:8px;padding:6px;margin:6px 0}
+  .verdict{font-size:24px;text-align:center;min-height:32px}
+  .verdict.up{color:var(--red)} .verdict.down{color:var(--blu)} .verdict.ok{color:var(--grn)}
+  .badge{position:absolute;top:-10px;right:-8px;background:var(--red);color:#fff;border:2px solid var(--blk);border-radius:6px;font-size:11px;font-weight:900;padding:1px 6px}
+  .tries{display:flex;gap:6px}
+  .try{width:42px;height:42px;border:3px solid var(--blk);border-radius:50%;display:grid;place-items:center;font-weight:900;background:#fff}
+  .try.on{background:var(--yel)} .try.done{background:#bbb;color:#555}
+  .sticker{float:right;width:140px;height:140px;object-fit:cover;border:3px solid var(--blk);border-radius:8px;transform:rotate(3deg);margin:0 0 8px 10px}
+  .team{display:flex;align-items:center;justify-content:space-between;border:3px solid var(--blk);border-radius:10px;padding:8px 12px;margin-bottom:8px;font-weight:900}
+  .team.A{background:#ffd5d5} .team.B{background:#d6e4ff}
+  .team .s{font-size:40px}
+  .rank{display:flex;gap:8px;align-items:center;background:#fff;border:2.5px solid var(--blk);border-radius:8px;padding:5px 10px;margin-bottom:6px}
+  .rank .n{flex:1;font-weight:800} .rank .s{font-weight:900;font-size:22px}
+  .log{max-height:220px;overflow:auto;font-size:12px;margin-top:8px;border-top:2px dashed #999;padding-top:6px}
+  .log div{padding:2px 0;border-bottom:1px dotted #ccc}
+  .line{font-size:28px;font-weight:900;padding:10px 14px;border:3px solid var(--blk);border-radius:10px;background:#fff;margin:8px 0;display:flex;gap:14px}
+  .line b{color:var(--blu);min-width:110px}
+  .song{cursor:pointer}
+  .song .t{font-size:20px;font-weight:900;margin:4px 0}
+  .song.got{outline:5px solid var(--grn)}
+  .words{columns:5;font-size:17px;font-weight:800;line-height:1.8}
+  @media (max-width:1100px){.words{columns:3}}
+  table{border-collapse:collapse;width:100%;background:#fff}
+  td,th{border:2px solid var(--blk);padding:6px;text-align:center}
+  th{background:var(--yel)}
+  select,input[type=number],input[type=text]{font:inherit;border:2px solid var(--blk);border-radius:6px;padding:5px 8px}
+  .toast{position:fixed;left:50%;top:20px;transform:translateX(-50%);font-size:42px;z-index:10;pointer-events:none;opacity:0;transition:opacity .2s}
+  .toast.on{opacity:1}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:9}
+  .modal.on{display:grid}
+  .modal .panel{width:min(560px,92vw)}
+  .award{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;text-align:center}
+  .award .card{min-height:200px;display:flex;flex-direction:column;justify-content:center}
+  .award .who{font-size:40px}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main class="panel">
+    <div class="row" style="margin-bottom:10px">
+      <h1 class="meme">2026 고향 송년회</h1>
+      <span class="chip grn sp" id="src">불러오는 중</span>
+    </div>
+    <nav id="nav"></nav>
+    <section id="view"></section>
+  </main>
+
+  <aside>
+    <div class="panel">
+      <h2 class="meme">팀 점수</h2>
+      <div class="team A"><span>A팀</span><span class="s" id="tA">0</span></div>
+      <div class="team B"><span>B팀</span><span class="s" id="tB">0</span></div>
+      <div class="row">
+        <button onclick="addTeam('A',1,'수동')">A +1</button><button onclick="addTeam('A',-1,'수동')">A −1</button>
+        <button onclick="addTeam('B',1,'수동')">B +1</button><button onclick="addTeam('B',-1,'수동')">B −1</button>
+      </div>
+      <h2 class="meme" style="margin-top:14px">개인 점수</h2>
+      <div id="ranks"></div>
+      <div class="log" id="log"></div>
+      <div class="row" style="margin-top:8px">
+        <button onclick="undo()">⎌ 되돌리기</button>
+        <button onclick="exportCSV()">⬇ CSV</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="modal" id="mClaim"><div class="panel">
+  <h2 class="meme">클레임</h2>
+  <div class="row">전문가 <select id="cPlayer"></select></div>
+  <div class="row" style="margin-top:6px">주장하는 정답 <input type="text" id="cAns"></div>
+  <p class="muted" id="cRule"></p>
+  <div class="row"><button class="g" onclick="claim(true)">인정</button><button class="r" onclick="claim(false)">기각</button><button onclick="closeM('mClaim')">취소</button></div>
+</div></div>
+
+<div class="toast meme" id="toast"></div>
+
+<script>
+/* ==================================================================
+   CONFIG — 이름·팀·문제는 ⚙설정 탭에서도 바꿀 수 있음
+   ================================================================== */
+const CONFIG = {
+  RAW_BASE: 'https://raw.githubusercontent.com/ehdzns/works/main/home26',
+  FIELDS: ['밀덕', '롤', '철권', '토목', '조경', '항공', '전기', '기계'],
+  PLAYERS: [
+    { name: '참가자1', team: 'A', fields: ['토목'] },
+    { name: '참가자2', team: 'A', fields: ['조경'] },
+    { name: '참가자3', team: 'B', fields: ['밀덕'] },
+    { name: '참가자4', team: 'B', fields: ['철권'] },
+    { name: '참가자5', team: 'A', fields: ['항공', '롤'] },
+  ],
+  QUIZ_POINTS: { try1: 3, try2: 2, try3: 1, closest: 1, expertCap: 1, claimWin: 6, claimLose: -2, claimLimit: 2 },
+  // 02 이거 누가 썼게 (설문 응답 5개). 주인은 ⚙설정에서 고르기
+  SURVEY: [
+    { lines: [['애니', '데스노트'], ['유튜브', '노래'], ['음악', '아도, 머무르'], ['도착', '7시~8시']] },
+    { lines: [['애니', '사이버펑크: 엣지러너 2'], ['유튜브', '워썬더, 애니쇼츠, 여행'], ['음악', '칩튠, 드럼앤베이스, 메탈'], ['도착', '4~5시쯤']] },
+    { lines: [['애니', '학생회에도 구멍은 있다'], ['유튜브', '김도랜드'], ['음악', 'shura / 요루시카'], ['도착', '젤 빨리 가는 사람 맞춰서']] },
+    { lines: [['애니', '아케인'], ['유튜브', '슈카월드, 잇섭'], ['음악', '아이묭(제목 모름), 태연'], ['도착', '애들 모일 때 맞춰서']] },
+    { lines: [['애니', '오래돼서 기억이 안 남'], ['유튜브', '게임'], ['음악', '잘 안 들음. 들으면 팝송 플리'], ['도착', '7~8시']] },
+  ],
+  SURVEY_POINTS: [3, 2, 1, 1],   // 1줄째에 맞히면 +3, 2줄 +2, 3줄 +1, 4줄 +1
+  TRACKS: [
+    [['다비치', '안녕이라고 말하지마'], ['윤도현', '사랑했나봐'], ['원더걸스', 'Nobody']],
+    [['Ado', '唱 (Show)'], ['BIGBANG', '거짓말'], ['태연', '사계']],
+    [['임창정', '소주 한 잔'], ['요루시카', 'ただ君に晴れ'], ['브라운아이드걸스', 'Abracadabra']],
+    [['이문세', '깊은 밤을 날아서'], ['Imagine Dragons', 'Enemy'], ['아이유', '밤편지']],
+    [['aespa', 'Next Level'], ['DAY6', '한 페이지가 될 수 있게'], ['아이묭', 'マリーゴールド']],
+  ],
+  MEMORY: [
+    ['사과','고양이','우산','탱크','자전거','라면','기차','시계','게임기','눈사람','피자','안경','마이크','시계탑','캐리어','해바라기','치킨','티원','축구공','냉장고'],
+    ['비행기','소주','산타','헤드뱅잉','트리','펭귄','햄버거','기타','주식 차트','휴대폰','노트북','칫솔','신호등','페이커','우체통','붕어빵','컵라면','선풍기','사이버펑크','침대','거북이','무지개','와이파이','소방차','로켓','왕관','노래방','계란후라이','드럼','꽃다발'],
+    ['떡볶이','문어','달팽이','해장라면','낙하산','피아노','풍차','택배 상자','돋보기','화산','고래','셀카봉','해적선','엄준식','버스 정류장','롤링페이퍼','열쇠','망원경','수박','드론','텐트','모래시계','허수아비','로봇청소기','등대','지렁이','빨대','다리미','썰매','감자'],
+  ],
+};
+
+/* ================================================================== */
+const KEY = 'home26_v1';
+let BASE = CONFIG.RAW_BASE;
+let QUIZ = [];
+const TABS = [['score','점수판'],['quiz','01 숫자퀴즈'],['survey','02 누가 썼게'],['music','03 노래 믹스'],['arm','04 팔씨름'],['memory','05 그림 암기'],['water','06 생수병'],['award','07 시상식'],['setup','⚙ 설정']];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function fresh(){
+  return {
+    tab: 'score',
+    players: CONFIG.PLAYERS.map((p,i)=>({ id:i, name:p.name, team:p.team, fields:[...p.fields], score:0, claims:0 })),
+    team: { A:0, B:0 },
+    log: [],
+    quiz: { idx:0, sig:'', q:[] },
+    survey: { idx:0, shown:{}, done:{}, owners:{} },
+    music: { idx:0, got:{} },
+    arm: { rounds:[] },
+    memory: { idx:0, shown:{} },
+  };
+}
+let S = (()=>{ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s && s.players) return Object.assign(fresh(), s); }catch(e){} return fresh(); })();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ---------- 점수 ---------- */
+function addTeam(t, pts, why){ S.team[t] += pts; S.log.unshift({k:'team', t, pts, why}); save(); renderSide(); }
+function addPerson(pid, pts, why){ S.players[pid].score += pts; S.log.unshift({k:'person', pid, pts, why}); save(); renderSide(); }
+function undo(){
+  const first = S.log[0]; if(!first) return;
+  do { undoOne(S.log.shift()); } while (first.grp && S.log[0] && S.log[0].grp === first.grp);
+  save(); render();
+}
+function undoOne(l){
+  if (l.k==='team') S.team[l.t] -= l.pts; else S.players[l.pid].score -= l.pts;
+  if (l.claim) S.players[l.pid].claims = Math.max(0, S.players[l.pid].claims-1);
+  if (l.undo) l.undo.forEach(([k])=>{ const o=k.split('.'); let x=S; while(o.length>1) x=x[o.shift()]; delete x[o[0]]; });
+  if (l.arm) S.arm.rounds.pop();
+}
+function renderSide(){
+  $('tA').textContent = S.team.A; $('tB').textContent = S.team.B;
+  $('ranks').innerHTML = [...S.players].sort((a,b)=>b.score-a.score).map((p,i)=>
+    `<div class="rank"><b>${i+1}</b><span class="n">${esc(p.name)} <span class="muted">${p.team}</span></span><span class="s">${p.score}</span></div>`).join('');
+  $('log').innerHTML = S.log.slice(0,40).map(l=> l.k==='team'
+    ? `<div><b>${l.t}팀</b> ${l.pts>0?'+':''}${l.pts} <span class="muted">${esc(l.why)}</span></div>`
+    : `<div><b>${esc(S.players[l.pid]?.name)}</b> ${l.pts>0?'+':''}${l.pts} <span class="muted">${esc(l.why)}</span></div>`).join('');
+}
+function teamBtns(pts, why, cls='y'){ return `<button class="${cls}" onclick="addTeam('A',${pts},'${why}')">A팀 ${pts>0?'+':''}${pts}</button><button class="${cls}" onclick="addTeam('B',${pts},'${why}')">B팀 ${pts>0?'+':''}${pts}</button>`; }
+
+/* ---------- 화면 ---------- */
+function render(){
+  $('nav').innerHTML = TABS.map(([k,v])=>`<button class="${S.tab===k?'on':''}" onclick="go('${k}')">${v}</button>`).join('');
+  const f = VIEWS[S.tab] || VIEWS.score;
+  $('view').innerHTML = f();
+  renderSide();
+}
+function go(t){ stopAudio(); S.tab=t; save(); render(); }
+function toast(t, color){ const el=$('toast'); el.textContent=t; el.style.color=color||'var(--yel)'; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),1300); }
+
+const VIEWS = {};
+
+VIEWS.score = () => `
+  <h2 class="meme">진행 순서</h2>
+  <div class="grid g2">
+    ${[['00','팀 뽑기','오른쪽 팀 점수 수동 버튼 사용'],['01','숫자 업다운 퀴즈','개인전 · 1차 +3 / 2차 +2 / 3차 +1'],['02','이거 누가 썼게?','팀전 · 1줄 +3 / 2줄 +2 / 3줄 +1'],['03','노래 믹스 맞추기','팀전 · 곡당 +1'],
+       ['04','팔씨름 배팅','팀 점수로 배팅'],['05','그림 암기 (녹음)','팀전 · 회차 승리 +3'],['06','생수병 릴레이','완주 +5 · 먼저 완주 +5'],['07','시상식','우승팀 · MVP(퀴즈 1등) · 꼴찌팀']]
+      .map(r=>`<div class="card"><span class="chip red">${r[0]}</span> <b style="font-size:18px">${r[1]}</b><div class="muted">${r[2]}</div></div>`).join('')}
+  </div>
+  <p class="muted">팀 구성·이름·전문 분야는 ⚙ 설정 탭에서 바꾸면 됩니다.</p>`;
+
+/* ---------- 01 숫자퀴즈 ---------- */
+const QP = () => CONFIG.QUIZ_POINTS;
+function qstate(){ const s=S.quiz; while(s.q.length<QUIZ.length) s.q.push({tries:0,guesses:{},solved:{},revealed:false,closestDone:false}); return s.q[s.idx]; }
+const isExpert = (p,q) => p.fields.includes(q.field);
+VIEWS.quiz = () => {
+  if (!QUIZ.length) return `<p class="big">숫자퀴즈 파일(numquiz.json)을 못 불러왔어요.</p><p class="muted">publish_home26.py 를 한 번 실행하거나, 로컬 서버로 열었는지 확인.</p>`;
+  const q = QUIZ[S.quiz.idx], st = qstate();
+  return `
+  <div class="row">
+    <span class="meme" style="font-size:24px;color:var(--red)">Q${S.quiz.idx+1}</span>
+    <span class="chip blu">${esc(q.field)}</span>
+    <span class="chip">${q.tol?'허용 ±'+q.tol:'정확히'}</span>
+    ${q.star?'<span class="chip red">★ 클레임 주의</span>':''}
+    <div class="tries sp">${[0,1,2].map(i=>`<div class="try ${i<st.tries?'done':(i===st.tries?'on':'')}">${i+1}차</div>`).join('')}</div>
+    <button onclick="qgo(-1)">◀</button><span class="chip">${S.quiz.idx+1}/${QUIZ.length}</span><button onclick="qgo(1)">▶</button>
+  </div>
+  ${q.sticker?`<img class="sticker" src="${BASE}/${q.sticker}" alt="">`:''}
+  <div class="big">${esc(q.q)}</div>
+  <div class="answer meme">${st.revealed?`${esc(q.a)}<small>${esc(q.unit)}</small>`:''}</div>
+  <div class="muted">${st.revealed?esc(q.note):''}</div>
+  <div class="grid g5" style="clear:both;margin-top:10px">
+    ${S.players.map(p=>{
+      const g=st.guesses[p.id]||[], last=g[g.length-1], sol=st.solved[p.id], exp=isExpert(p,q);
+      const v = sol?`정답 (${sol}차)`:(last?(last.v==='up'?'⬆ 업':'⬇ 다운'):''), vc = sol?'ok':(last?last.v:'');
+      return `<div class="card ${exp?'expert':''}">${exp?'<span class="badge">전문가</span>':''}
+        <div class="nm">${esc(p.name)}</div><div class="tags">${p.fields.map(esc).join(' · ')}</div>
+        <input id="in${p.id}" type="text" inputmode="decimal" placeholder="?" ${sol||st.tries>=3?'disabled':''} onkeydown="if(event.key==='Enter')judge()">
+        <div class="verdict meme ${vc}">${v}</div><div class="muted">${g.map(x=>x.n).join(' → ')}</div></div>`;
+    }).join('')}
+  </div>
+  <div class="row" style="margin-top:12px">
+    <button class="y" onclick="judge()" ${st.tries>=3?'disabled':''}>판정 (업다운)</button>
+    <button class="b" onclick="closest()" ${(st.closestDone||st.tries<3||Object.keys(st.solved).length)?'disabled':''}>3차 끝 · 근접 +1</button>
+    <button class="g" onclick="qreveal()">정답 공개</button>
+    <button class="r" onclick="openClaim()">클레임</button>
+    <button onclick="qreset()">이 문제 초기화</button>
+  </div>
+  <p class="muted">1차 +${QP().try1} · 2차 +${QP().try2} · 3차 +${QP().try3} · 정답자 없으면 근접 +${QP().closest} · 본인 분야 정답 +${QP().expertCap} 고정 · 클레임 인정 +${QP().claimWin} / 기각 ${QP().claimLose} (1인 ${QP().claimLimit}회)</p>`;
+};
+function qgo(d){ S.quiz.idx=Math.max(0,Math.min(QUIZ.length-1,S.quiz.idx+d)); save(); render(); }
+function qreveal(){ qstate().revealed=true; save(); render(); }
+function qreset(){ if(!confirm('이 문제의 입력 기록을 지웁니다. 이미 들어간 점수는 되돌리기로 빼야 합니다.')) return; S.quiz.q[S.quiz.idx]={tries:0,guesses:{},solved:{},revealed:false,closestDone:false}; save(); render(); }
+function judge(){
+  const q=QUIZ[S.quiz.idx], st=qstate(); if(st.tries>=3) return;
+  const at=st.tries+1; let any=false, hit=0;
+  S.players.forEach(p=>{
+    if(st.solved[p.id]) return;
+    const el=$('in'+p.id); if(!el||el.value.trim()==='') return;
+    const n=parseFloat(el.value.replace(/,/g,'')); if(isNaN(n)) return;
+    any=true;
+    const ok=Math.abs(n-q.a)<=(q.tol||0)+1e-9;
+    (st.guesses[p.id]=st.guesses[p.id]||[]).push({n, v: ok?'ok':(n<q.a?'up':'down')});
+    if(ok){ st.solved[p.id]=at; let pts=QP()['try'+at], why=`퀴즈 Q${S.quiz.idx+1} ${at}차`;
+      if(isExpert(p,q)&&pts>QP().expertCap){ pts=QP().expertCap; why+=' (전문가)'; }
+      addPerson(p.id, pts, why); hit++; }
+  });
+  if(!any){ toast('입력된 답이 없습니다','var(--red)'); return; }
+  st.tries=at; save(); render();
+  toast(hit?`정답 ${hit}명`:(at>=3?'3차 종료 · 정답자 없음':`${at}차 정답자 없음`), hit?'var(--grn)':'var(--yel)');
+}
+function closest(){
+  const q=QUIZ[S.quiz.idx], st=qstate(); let best=Infinity, who=[];
+  S.players.forEach(p=>{ const g=st.guesses[p.id]; if(!g||!g.length) return; const d=Math.min(...g.map(x=>Math.abs(x.n-q.a)));
+    if(d<best-1e-9){best=d;who=[p.id];} else if(Math.abs(d-best)<1e-9) who.push(p.id); });
+  who.forEach(id=>addPerson(id, QP().closest, `퀴즈 Q${S.quiz.idx+1} 근접`)); st.closestDone=true; save(); render();
+}
+function openClaim(){
+  const q=QUIZ[S.quiz.idx]; const ex=S.players.filter(p=>isExpert(p,q)); const list=ex.length?ex:S.players;
+  $('cPlayer').innerHTML=list.map(p=>`<option value="${p.id}">${esc(p.name)} (${p.claims}/${QP().claimLimit})</option>`).join('');
+  $('cAns').value=''; $('cRule').textContent=`인정 +${QP().claimWin} · 기각 ${QP().claimLose}`+(ex.length?'':' · 이 분야 전문가가 없어 전체 표시');
+  $('mClaim').classList.add('on');
+}
+function claim(ok){
+  const pid=+$('cPlayer').value, p=S.players[pid];
+  if(p.claims>=QP().claimLimit){ toast('클레임 횟수 초과','var(--red)'); return; }
+  p.claims++; addPerson(pid, ok?QP().claimWin:QP().claimLose, `클레임 ${ok?'인정':'기각'} Q${S.quiz.idx+1}`); S.log[0].claim=true; save();
+  closeM('mClaim'); render(); toast(ok?'클레임 인정':'클레임 기각', ok?'var(--grn)':'var(--red)');
+}
+function closeM(id){ $(id).classList.remove('on'); }
+
+/* ---------- 02 누가 썼게 ---------- */
+VIEWS.survey = () => {
+  const i=S.survey.idx, item=CONFIG.SURVEY[i], shown=S.survey.shown[i]||0, done=S.survey.done[i];
+  const owner=S.survey.owners[i]; const ownerName = owner!==undefined && owner!=='' ? S.players[owner]?.name : null;
+  const pts = CONFIG.SURVEY_POINTS[Math.max(0,shown-1)] ?? 1;
+  return `
+  <div class="row"><h2 class="meme">이거 누가 썼게? ${i+1}번</h2>
+    <span class="sp"></span><button onclick="sgo(-1)">◀</button><span class="chip">${i+1}/${CONFIG.SURVEY.length}</span><button onclick="sgo(1)">▶</button></div>
+  ${item.lines.map((l,k)=>`<div class="line ${k<shown?'':'hide'}"><b>${esc(l[0])}</b>${esc(l[1])}</div>`).join('')}
+  ${shown===0?'<p class="big muted">다음 줄 버튼으로 한 줄씩 공개</p>':''}
+  <div class="row" style="margin-top:10px">
+    <button class="y" onclick="sshow()" ${shown>=item.lines.length?'disabled':''}>다음 줄 공개 (${shown}/${item.lines.length})</button>
+    ${shown?`<span class="muted">지금 맞히면 +${pts}</span>
+      <button class="g" onclick="shit('A',${pts})" ${done?'disabled':''}>A팀 정답 +${pts}</button>
+      <button class="g" onclick="shit('B',${pts})" ${done?'disabled':''}>B팀 정답 +${pts}</button>`:''}
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button onclick="sowner()">주인 공개</button>
+    <span class="big" id="ownerOut" style="margin:0">${done&&ownerName?esc(ownerName):''}</span>
+  </div>
+  <div class="row" style="margin-top:10px"><span class="muted">본인이 티 내면</span>${teamBtns(-1,'누가 썼게 티 냄','r')}</div>
+  ${ownerName?'':'<p class="muted">주인이 아직 안 정해졌어요. ⚙ 설정에서 응답별 주인을 고르세요.</p>'}`;
+};
+function sgo(d){ S.survey.idx=Math.max(0,Math.min(CONFIG.SURVEY.length-1,S.survey.idx+d)); save(); render(); }
+function sshow(){ const i=S.survey.idx; S.survey.shown[i]=(S.survey.shown[i]||0)+1; save(); render(); }
+function shit(t,pts){ S.survey.done[S.survey.idx]=t; addTeam(t,pts,`누가 썼게 ${S.survey.idx+1}번`); S.log[0].undo=[[`survey.done.${S.survey.idx}`]]; save(); render(); }
+function sowner(){ const o=S.survey.owners[S.survey.idx]; $('ownerOut').textContent = (o!==undefined&&o!=='')?S.players[o].name:'주인 미지정'; }
+
+/* ---------- 03 노래 믹스 ---------- */
+let AUDIO=null;
+function stopAudio(){ if(AUDIO){ AUDIO.pause(); AUDIO=null; } }
+function play(file){ stopAudio(); AUDIO=new Audio(`${BASE}/${file}?v=${Date.now()%100000}`); AUDIO.play().catch(()=>toast('재생 실패: 파일 확인','var(--red)')); }
+VIEWS.music = () => {
+  const t=S.music.idx, songs=CONFIG.TRACKS[t], got=S.music.got[t]||{}, rev=S.music.rev?.[t];
+  return `
+  <div class="row"><h2 class="meme">TRACK ${t+1}</h2><span class="sp"></span>
+    ${CONFIG.TRACKS.map((_,k)=>`<button class="${k===t?'y':''}" onclick="mgo(${k})">${k+1}</button>`).join('')}</div>
+  <div class="row" style="margin:10px 0">
+    <button class="r" style="font-size:24px;padding:12px 22px" onclick="play('track${t+1}.mp3')">▶ 3곡 동시 재생 (20초)</button>
+    <button onclick="stopAudio()">■ 정지</button>
+    <button class="g" onclick="mreveal()">정답 공개</button>
+  </div>
+  <div class="grid g3">
+    ${songs.map((s,i)=>`<div class="card song ${got[i]?'got':''}" onclick="${rev?`play('track${t+1}-${i+1}.mp3')`:''}">
+      <div class="muted">곡 ${i+1}${rev?' · 눌러서 원곡 재생':''}</div>
+      <div class="t">${rev?esc(s[1]):'?'}</div><div>${rev?esc(s[0]):''}</div>
+      <div class="row" style="margin-top:8px" onclick="event.stopPropagation()">
+        <button class="y" onclick="mgot(${i},'A')" ${got[i]?'disabled':''}>A +1</button>
+        <button class="y" onclick="mgot(${i},'B')" ${got[i]?'disabled':''}>B +1</button>
+        ${got[i]?`<span class="chip grn">${got[i]}팀</span>`:''}
+      </div></div>`).join('')}
+  </div>
+  <p class="muted">20초 듣고 30초 상의 · 맞힌 곡마다 팀 +1</p>`;
+};
+function mgo(k){ stopAudio(); S.music.idx=k; save(); render(); }
+function mreveal(){ S.music.rev=S.music.rev||{}; S.music.rev[S.music.idx]=true; save(); render(); }
+function mgot(i,team){ const t=S.music.idx; S.music.got[t]=S.music.got[t]||{}; S.music.got[t][i]=team; addTeam(team,1,`노래 T${t+1} 곡${i+1}`); S.log[0].undo=[[`music.got.${t}.${i}`]]; save(); render(); }
+
+/* ---------- 04 팔씨름 배팅 ---------- */
+VIEWS.arm = () => {
+  const opt = team => S.players.filter(p=>p.team===team).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  return `
+  <h2 class="meme">팔씨름 배팅</h2>
+  <div class="grid g2">
+    ${['A','B'].map(t=>`<div class="card"><div class="nm">${t}팀 선수</div>
+      <div class="row" style="margin:6px 0"><select id="arm${t}p">${opt(t)}</select></div>
+      <div class="row">예측: <label><input type="radio" name="arm${t}pred" value="A"> A팀 승</label><label><input type="radio" name="arm${t}pred" value="B"> B팀 승</label></div>
+      <div class="row" style="margin-top:6px">최종 배팅 <input type="number" id="arm${t}bet" min="1" max="5" value="1" style="width:80px"> 점 <span class="muted">(팀 점수 ${S.team[t]})</span></div>
+    </div>`).join('')}
+  </div>
+  <div class="row" style="margin-top:12px">승자:
+    <button class="r" onclick="armSettle('A')">A팀 선수 승</button><button class="b" onclick="armSettle('B')">B팀 선수 승</button></div>
+  <p class="muted">둘 다 맞힘: 각자 건 만큼 + · 한 명만 맞힘: 맞힌 쪽 +, 틀린 쪽 − · 둘 다 틀림: 판돈 비율(건 점수 ÷ 팀 점수)이 높은 쪽이 상대 판돈을 가져감 · 콜/레이즈는 1인 1회, 최종 금액만 입력</p>
+  <table style="margin-top:8px"><tr><th>판</th><th>A 선수</th><th>A 예측</th><th>A 배팅</th><th>B 선수</th><th>B 예측</th><th>B 배팅</th><th>승자</th><th>A</th><th>B</th></tr>
+    ${S.arm.rounds.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.an)}</td><td>${r.ap}</td><td>${r.ab}</td><td>${esc(r.bn)}</td><td>${r.bp}</td><td>${r.bb}</td><td>${r.w}</td><td>${r.da>0?'+':''}${r.da}</td><td>${r.db>0?'+':''}${r.db}</td></tr>`).join('')}
+  </table>`;
+};
+function armSettle(w){
+  const pa=document.querySelector('input[name=armApred]:checked'), pb=document.querySelector('input[name=armBpred]:checked');
+  if(!pa||!pb){ toast('두 선수 예측을 모두 고르세요','var(--red)'); return; }
+  const ab=Math.max(0,+$('armAbet').value||0), bb=Math.max(0,+$('armBbet').value||0);
+  const okA=pa.value===w, okB=pb.value===w; let da=0, db=0, how='';
+  if(okA&&okB){ da=ab; db=bb; how='둘 다 맞힘'; }
+  else if(okA){ da=ab; db=-bb; how='A만 맞힘'; }
+  else if(okB){ da=-ab; db=bb; how='B만 맞힘'; }
+  else {
+    const ra = S.team.A>0 ? ab/S.team.A : Infinity, rb = S.team.B>0 ? bb/S.team.B : Infinity;
+    if(ra>rb){ da=bb; db=-bb; how='둘 다 틀림 · A 비율 높음'; }
+    else if(rb>ra){ da=-ab; db=ab; how='둘 다 틀림 · B 비율 높음'; }
+    else how='둘 다 틀림 · 비율 같음 (변동 없음)';
+  }
+  const an=S.players[+$('armAp').value]?.name||'-', bn=S.players[+$('armBp').value]?.name||'-';
+  S.arm.rounds.push({an,bn,ap:pa.value,bp:pb.value,ab,bb,w,da,db});
+  const grp='arm'+Date.now(); let first=true;
+  const mark=()=>{ S.log[0].grp=grp; if(first){ S.log[0].arm=true; first=false; } };
+  if(da){ addTeam('A',da,`팔씨름 ${S.arm.rounds.length}판 (${how})`); mark(); }
+  if(db){ addTeam('B',db,`팔씨름 ${S.arm.rounds.length}판 (${how})`); mark(); }
+  if(!da&&!db){ S.log.unshift({k:'team',t:'A',pts:0,why:`팔씨름 ${S.arm.rounds.length}판 (${how})`,grp,arm:true}); }
+  save(); render(); toast(how);
+}
+
+/* ---------- 05 그림 암기 ---------- */
+VIEWS.memory = () => {
+  const r=S.memory.idx, words=CONFIG.MEMORY[r], shown=S.memory.shown[r];
+  return `
+  <div class="row"><h2 class="meme">그림 암기 ${r+1}회차 (${words.length}개)</h2><span class="sp"></span>
+    ${CONFIG.MEMORY.map((_,k)=>`<button class="${k===r?'y':''}" onclick="S.memory.idx=${k};save();render()">${k+1}회차</button>`).join('')}</div>
+  <div class="row" style="margin:10px 0">
+    <button class="r" style="font-size:22px;padding:10px 20px" onclick="play('memory_r${r+1}.mp3')">▶ 녹음 재생</button>
+    <button onclick="stopAudio()">■ 정지</button>
+    <button class="g" onclick="S.memory.shown[${r}]=true;save();render()">정답 공개</button>
+  </div>
+  <p class="muted">듣는 동안 그림으로만 메모 (글자 금지) → 끝나고 1분 뒤 단어 적기 → 많이 맞힌 팀 +3</p>
+  ${shown?`<div class="words card">${words.map((w,i)=>`<div>${i+1}. ${esc(w)}</div>`).join('')}</div>`:''}
+  <div class="row" style="margin-top:10px">${teamBtns(3,`그림 암기 ${r+1}회차 승리`,'g')}</div>
+  <p class="muted">녹음 파일: home26/memory_r1.mp3 ~ memory_r3.mp3</p>`;
+};
+
+/* ---------- 06 생수병 ---------- */
+VIEWS.water = () => `
+  <h2 class="meme">생수병 릴레이</h2>
+  <div class="grid g3">
+    <div class="card"><b>1번</b><div>생수병 던져 세우기</div></div>
+    <div class="card"><b>2번</b><div>병뚜껑 컬링 1인 2발, 2개 모두 구역 안</div></div>
+    <div class="card"><b>3번</b><div>손바닥에 병 세우고 반환점 왕복</div></div>
+  </div>
+  <div class="row" style="margin-top:12px"><b>완주</b>${teamBtns(5,'생수병 완주','g')}</div>
+  <div class="row" style="margin-top:8px"><b>먼저 완주</b>${teamBtns(5,'생수병 먼저 완주','y')}</div>
+  <div class="row" style="margin-top:8px"><b>물 쏟음</b>${teamBtns(-2,'생수병 물 쏟음','r')}</div>`;
+
+/* ---------- 07 시상식 ---------- */
+VIEWS.award = () => {
+  const win = S.team.A===S.team.B ? '동점' : (S.team.A>S.team.B?'A팀':'B팀');
+  const lose = S.team.A===S.team.B ? '동점' : (S.team.A<S.team.B?'A팀':'B팀');
+  const top = Math.max(...S.players.map(p=>p.score)); const mvp = S.players.filter(p=>p.score===top).map(p=>p.name).join(', ');
+  const open = S.awardOpen||{};
+  const box = (k,title,who,desc)=>`<div class="card"><div class="muted">${title}</div>
+    <div class="who meme" style="color:var(--yel)">${open[k]?esc(who):'?'}</div><div>${desc}</div>
+    <button style="margin-top:8px" onclick="S.awardOpen=Object.assign(S.awardOpen||{},{${k}:true});save();render()">공개</button></div>`;
+  return `<h2 class="meme">시상식</h2>
+  <div class="award">
+    ${box('w','우승팀',win,`A ${S.team.A} : B ${S.team.B} · 고기 or 술 선택권`)}
+    ${box('m','MVP (개인 점수 1등)',mvp,`${top}점 · 내년 총무 면제권`)}
+    ${box('l','꼴찌팀',lose,'해장라면 + 설거지')}
+  </div>
+  <div class="row" style="margin-top:10px"><button onclick="S.awardOpen={};save();render()">다시 가리기</button></div>`;
+};
+
+/* ---------- 설정 ---------- */
+VIEWS.setup = () => `
+  <h2 class="meme">참가자</h2>
+  ${S.players.map(p=>`<div class="row card" style="margin-bottom:8px">
+    <input type="text" value="${esc(p.name)}" onchange="S.players[${p.id}].name=this.value;save();renderSide()" style="width:130px">
+    <select onchange="S.players[${p.id}].team=this.value;save()"><option ${p.team==='A'?'selected':''}>A</option><option ${p.team==='B'?'selected':''}>B</option></select>
+    ${CONFIG.FIELDS.map(f=>`<label><input type="checkbox" ${p.fields.includes(f)?'checked':''} onchange="tfield(${p.id},'${f}',this.checked)">${f}</label>`).join(' ')}
+  </div>`).join('')}
+  <h2 class="meme" style="margin-top:14px">02 누가 썼게 · 응답 주인</h2>
+  ${CONFIG.SURVEY.map((s,i)=>`<div class="row" style="margin-bottom:6px"><b>${i+1}번</b> <span class="muted">${esc(s.lines[0][1])} / ${esc(s.lines[1][1])}</span>
+    <select class="sp" onchange="S.survey.owners[${i}]=this.value===''?'':+this.value;save()">
+      <option value="">미정</option>${S.players.map(p=>`<option value="${p.id}" ${S.survey.owners[i]===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}
+    </select></div>`).join('')}
+  <h2 class="meme" style="margin-top:14px">초기화</h2>
+  <div class="row"><button class="r" onclick="if(confirm('모든 점수와 기록을 초기화합니다. 참가자 설정은 유지됩니다.')){const p=S.players.map(x=>({...x,score:0,claims:0})),o=S.survey.owners;S=fresh();S.players=p;S.survey.owners=o;S.tab='setup';save();render();}">점수·기록 초기화</button>
+  <span class="muted">파일 위치: ${esc(BASE)}</span></div>`;
+function tfield(pid,f,on){ const fs=S.players[pid].fields; const i=fs.indexOf(f); if(on&&i<0) fs.push(f); if(!on&&i>=0) fs.splice(i,1); save(); }
+
+function exportCSV(){
+  const rows=[['구분','이름','점수']].concat([['팀','A팀',S.team.A],['팀','B팀',S.team.B]]).concat(S.players.map(p=>['개인',p.name,p.score]));
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));
+  a.download='고향송년회_점수.csv'; a.click();
+}
+
+/* ---------- 파일 위치 찾기 + 퀴즈 불러오기 ---------- */
+async function boot(){
+  render();
+  const bases = location.protocol.startsWith('http') ? ['.', CONFIG.RAW_BASE] : [CONFIG.RAW_BASE];
+  for (const b of bases){
+    try{
+      const r = await fetch(`${b}/numquiz.json?t=${Date.now()}`, {cache:'no-store'});
+      if(!r.ok) continue;
+      const data = await r.json();
+      if(Array.isArray(data) && data.length){
+        BASE=b; QUIZ=data;
+        const sig=JSON.stringify(data.map(x=>[x.q,x.a]));
+        if(S.quiz.sig!==sig){ S.quiz={idx:0,sig,q:[]}; save(); }
+        $('src').textContent = b==='.' ? '로컬 파일' : 'GitHub 파일';
+        render(); return;
+      }
+    }catch(e){}
+  }
+  $('src').textContent='파일 못 찾음'; $('src').className='chip red sp';
+  render();
+}
+document.addEventListener('keydown', e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
+  if(S.tab==='quiz'){ if(e.key==='ArrowRight') qgo(1); if(e.key==='ArrowLeft') qgo(-1); }
+});
+boot();
+</script>
+</body>
+</html>
